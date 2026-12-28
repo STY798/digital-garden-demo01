@@ -1,0 +1,126 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import { PROJECTS, SITE } from '../config/site';
+
+const activeCount = PROJECTS.filter((project) => project.status === 'Active').length;
+const shippedCount = PROJECTS.filter((project) => project.status === 'Shipped').length;
+const labCount = PROJECTS.filter((project) => project.status === 'Lab').length;
+const githubSocial = SITE.socials.find((item) => item.label.toLowerCase().includes('github'));
+---
+
+<BaseLayout
+  title="项目"
+  description="独立构建与长期维护的开源工具、边缘架构样板与前端工程实验。"
+  ogImage="/og/projects.png"
+>
+  <div class="container">
+    <header class="page-header">
+      <p class="eyebrow">PROJECTS / CRAFT</p>
+      <h1>项目与实验</h1>
+      <p>
+        偏好小巧、克制、零冗余依赖的工具与架构模板。每一项都围绕真实痛点迭代，而非为技术栈堆砌。
+      </p>
+
+      <div class="meta-row projects-summary" aria-label="项目状态分布">
+        <span>总计 <strong>{PROJECTS.length}</strong> 项</span>
+        <span aria-hidden="true">·</span>
+        <span>持续维护 Active <strong>{activeCount}</strong></span>
+        <span aria-hidden="true">·</span>
+        <span>已交付 Shipped <strong>{shippedCount}</strong></span>
+        <span aria-hidden="true">·</span>
+        <span>实验 Lab <strong>{labCount}</strong></span>
+      </div>
+    </header>
+  </div>
+
+  <section class="page-section" aria-labelledby="projects-list-heading">
+    <div class="container">
+      <h2 id="projects-list-heading" class="sr-only">项目作品列表</h2>
+      <div class="grid-2 projects-grid">
+        {PROJECTS.map((project) => <ProjectCard project={project} />)}
+      </div>
+
+      <div class="spotlight-card projects-footer">
+        <div class="projects-footer__copy">
+          <p class="eyebrow">COLLABORATE</p>
+          <h2 class="projects-footer__title">有开源共建或技术交流想法？</h2>
+          <p class="muted projects-footer__desc">
+            多数实验仓库与样板代码都遵循清晰的 MIT / 开源实践，欢迎提 Issue 或直接发消息讨论。
+          </p>
+        </div>
+        <div class="projects-footer__actions">
+          {
+            githubSocial && (
+              <a
+                href={githubSocial.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn btn-secondary"
+              >
+                访问 {githubSocial.label} ↗
+              </a>
+            )
+          }
+          <a href="/contact/" class="btn btn-primary">联系交流</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .projects-summary {
+    margin-top: 0.35rem;
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    color: var(--text-muted);
+  }
+
+  .projects-summary strong {
+    color: var(--text-strong);
+  }
+
+  .projects-grid {
+    margin-bottom: 2.5rem;
+  }
+
+  .projects-footer {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem 2rem;
+    padding: 1.75rem;
+  }
+
+  .projects-footer:hover {
+    transform: none;
+  }
+
+  .projects-footer__copy {
+    flex: 1 1 20rem;
+    min-width: 0;
+  }
+
+  .projects-footer__title {
+    margin: 0.35rem 0 0;
+    color: var(--text-strong);
+    font-size: 1.2rem;
+    font-weight: 650;
+  }
+
+  .projects-footer__desc {
+    margin: 0.5rem 0 0;
+    max-width: 34rem;
+    font-size: 0.93rem;
+    line-height: 1.7;
+  }
+
+  .projects-footer__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+</style>

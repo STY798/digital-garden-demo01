@@ -1,0 +1,124 @@
+---
+title: "零运维成本的个人网站架构：为什么 95% 静态 + 5% 边缘算力是最优解"
+ogTitle: "Zero-Cost Edge Architecture: 95% Static + 5% D1"
+description: "拆解个人网站为什么不需要常驻 VPS：如何用 Astro 7 静态输出配合 Cloudflare Pages Functions 与 D1，在免费额度内获得全球边缘速度与真实交互能力。"
+pubDate: 2026-12-26
+updatedDate: 2026-12-28
+tags:
+  - 架构设计
+  - Cloudflare
+  - Astro
+  - 边缘计算
+draft: false
+featured: true
+---
+
+做个人网站时，工程人最容易掉进的两个极端：要么为了省事退回纯静态页面，连文章点赞和联系表单都要依赖脆弱的第三方插件；要么兴冲冲租一台云主机、装 Nginx、配 Docker、跑 PostgreSQL，结果半年后最花时间的不是写作，而是续费、续证书和修补安全更新。
+
+这座数字花园采用的是折中而克制的 **「95% 静态内容 + 5% 边缘算力」** 架构。它的核心目标非常朴素：**读起来像印刷品一样快，写起来像本地笔记一样顺，运行起来每月固定成本为 0 元。**
+
+## 为什么放弃常驻服务器（VPS）
+
+如果仔细统计一座个人博客或数字花园的真实流量构成，会发现一个压倒性的事实：**超过 95% 的请求都在读取不会随访客改变的公开内容**——首页、文章正文、项目卡片、RSS 订阅源、站点地图与社交分享图。
+
+让一台 24 小时待机的云主机反复执行模板渲染与数据库连接，本质上是在为「极少数动态交互」支付 100% 的运维税。
+
+| 架构维度 | 传统 VPS + 动态博客 | 纯静态托管 | 95% 静态 + 5% 边缘 D1 |
+| --- | --- | --- | --- |
+| 全球首屏 TTFB | 依赖单区域机房（200ms ~ 800ms） | 全球 CDN（20ms ~ 60ms） | 全球 CDN（20ms ~ 60ms） |
+| 互动能力（点赞 / 表单） | 原生支持 | 依赖外嵌 SaaS | 同域 Pages Functions + D1 |
+| 安全与系统维护 | 需定时更新系统与证书 | 几乎为零 | 几乎为零 |
+| 月度基础费用 | ¥30 ~ ¥150 / 月 | ¥0 | ¥0（免费额度内） |
+
+> 个人项目的真正杀手从来不是高并发，而是高维护摩擦。架构越轻，你三年后仍愿意打开仓库写下一篇文章的概率就越高。
+
+## 95% 静态层：构建期把能算的都算完
+
+在静态层，Astro 7 负责在 `pnpm build` 阶段将所有页面、MDX 正文、目录结构、代码高亮、RSS、Sitemap、`/llms.txt` 以及每篇文章专属的 1200×630 Open Graph PNG 一次性生成为静态产物 `dist/`。
+
+```js
+// astro.config.mjs 核心静态配置
+export default defineConfig({
+  output: 'static',
+  site: 'https://digital-garden-demo01.pages.dev',
+  integrations: [react(), mdx(), sitemap()],
+  build: {
+    inlineStylesheets: 'always',
+  },
+});
+```
+
+这种「构建期前置计算」带来两个直观收益：
+
+### 1. 零冷启动与可预测的延迟
+
+无论读者从东京、法兰克福还是旧金山打开文章，Cloudflare 的全球边缘节点都直接返回预编译好的 HTML，没有任何运行时模板拼接或上游数据库等待。
+
+### 2. 社交预览图不再需要无头浏览器
+
+以往要自动生成 OG 分享图，往往需要在服务器或 CI 中拉起整套 Chromium。换成 `satori` 配合 Rust 编写的 `@resvg/resvg-js` 后，每张 1200×630 PNG 只需要几十毫秒就能在构建阶段生成，直接落盘为静态图片被 CDN 永久缓存。
+
+## 5% 边缘动态层：Cloudflare Pages Functions + D1
+
+真正需要「写入状态」的场景其实只有两处：
+
+1. **文章阅读与点赞统计**（`/api/stats`）：无 Cookie、不收集个人指纹，只做纯计数。
+2. **隐私友好的联系表单**（`/api/contact`）：内置隐形蜜罐字段拦截自动化垃圾提交，将有效留言写入持久化数据库。
+
+Cloudflare Pages 的 `functions/` 目录天然与静态输出同源部署——不需要单独维护 CORS 白名单，也不需要额外购买 API 网关。配合 Cloudflare D1（边缘托管的 SQLite），数据模型精简到只需要两张表：
+
+```sql
+CREATE TABLE IF NOT EXISTS page_stats (
+  slug TEXT PRIMARY KEY,
+  views INTEGER NOT NULL DEFAULT 0,
+  likes INTEGER NOT NULL DEFAULT 0,
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS contact_messages (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL,
+  email TEXT NOT NULL,
+  message TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+```
+
+### 用原子 UPSERT 替代先查后写
+
+在边缘无服务器环境里，多个请求可能几乎同时到达。如果先 `SELECT` 再在代码里 `+1` 后 `UPDATE`，很容易产生并发丢数。SQLite 原生支持 `ON CONFLICT ... DO UPDATE`，配合 D1 的 `batch()` 可以在单次往返内同时更新单篇文章计数与全站总浏览量：
+
+```ts
+await env.DB.batch([
+  env.DB.prepare(
+    `INSERT INTO page_stats (slug, views, likes, updated_at)
+     VALUES (?, 1, 0, datetime('now'))
+     ON CONFLICT(slug) DO UPDATE SET
+       views = views + 1,
+       updated_at = datetime('now')`
+  ).bind(slug),
+  env.DB.prepare(
+    `INSERT INTO page_stats (slug, views, likes, updated_at)
+     VALUES ('site:total', 1, 0, datetime('now'))
+     ON CONFLICT(slug) DO UPDATE SET
+       views = views + 1,
+       updated_at = datetime('now')`
+  ),
+]);
+```
+
+### 本地开发的优雅降级
+
+如果只是本地运行 `pnpm dev` 写文章，完全不需要先启动一整套数据库模拟器。我们在 `/api/stats` 与 `/api/contact` 中约定：当 `env.DB` 未绑定时，接口自动返回带有 `mode: 'fallback'` 标记的合法 JSON，前端组件据此给出清晰提示。这样写作体验与线上生产环境保持完全一致。
+
+## 成本账本与边界意识
+
+截至 2026 年，Cloudflare 免费套餐对个人站点依然极为慷慨：
+
+- **Cloudflare Pages**：无限静态带宽与请求数，每月 500 次构建足够日更十次。
+- **Pages Functions**：每日 100,000 次动态调用，覆盖数万级日访问量绰绰有余。
+- **Cloudflare D1**：每日 500 万次行读取与 10 万次行写入、5 GB 存储空间，个人网站的统计表与留言表几年下来往往只有几兆。
+
+当然，这套架构也有清晰的适用边界：它最适合**读多写少、以内容与作品展示为核心**的个人站点、文档库与轻量作品集；如果你的产品需要高频实时协同、重型后台任务或复杂多表事务，那就该认真引入专门的应用后端。
+
+先用最轻的架构跑起来，把时间和精力还给内容本身——这是我实践至今最划算的一次工程取舍。

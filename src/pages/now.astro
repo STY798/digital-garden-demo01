@@ -1,0 +1,215 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { NOW_DATA } from '../config/site';
+---
+
+<BaseLayout
+  title="近况 / Now"
+  description="当前正在专注的工作与创作方向、近期阅读书单以及持续探索的技术议题。"
+  ogImage="/og/now.png"
+>
+  <div class="container-narrow">
+    <header class="page-header">
+      <p class="eyebrow">NOW / CURRENTLY</p>
+      <h1>近况 / Now</h1>
+      <p>
+        这是一份按当下状态维护的「正在做什么」快照，灵感来自 Derek Sivers 发起的 /now 页面约定。
+      </p>
+
+      <div class="meta-row now-meta">
+        <span>最后更新：<time datetime={NOW_DATA.updatedAt}>{NOW_DATA.updatedAt}</time></span>
+        <span aria-hidden="true">·</span>
+        <span>当前位置：{NOW_DATA.location}</span>
+      </div>
+    </header>
+  </div>
+
+  <section class="page-section">
+    <div class="container-narrow">
+      <div class="stack-lg">
+        <section aria-labelledby="focus-heading">
+          <p class="eyebrow">FOCUS</p>
+          <h2 id="focus-heading" class="section-heading now-section-title">当下专注</h2>
+          <div class="stack-md">
+            {
+              NOW_DATA.focus.map((item, idx) => (
+                <article class="spotlight-card focus-card">
+                  <span class="focus-card__index">{String(idx + 1).padStart(2, '0')}</span>
+                  <div class="focus-card__body">
+                    <h3 class="focus-card__title">{item.title}</h3>
+                    <p class="muted focus-card__detail">{item.detail}</p>
+                  </div>
+                </article>
+              ))
+            }
+          </div>
+        </section>
+
+        <section aria-labelledby="reading-heading">
+          <p class="eyebrow">READING LIST</p>
+          <h2 id="reading-heading" class="section-heading now-section-title">近期阅读</h2>
+          <ul class="reading-list">
+            {
+              NOW_DATA.reading.map((book) => (
+                <li class="reading-item">
+                  <div class="reading-item__head">
+                    <h3 class="reading-item__title">{book.title}</h3>
+                    <span class="reading-item__author">{book.author}</span>
+                  </div>
+                  <p class="muted reading-item__note">{book.note}</p>
+                </li>
+              ))
+            }
+          </ul>
+        </section>
+
+        <section aria-labelledby="exploring-heading">
+          <p class="eyebrow">EXPLORING</p>
+          <h2 id="exploring-heading" class="section-heading now-section-title">正在探索的议题</h2>
+          <ul class="exploring-list">
+            {
+              NOW_DATA.exploring.map((topic) => (
+                <li class="exploring-chip">{topic}</li>
+              ))
+            }
+          </ul>
+        </section>
+
+        <aside class="spotlight-card now-footer">
+          <p class="muted now-footer__text">
+            如果你也在研究以上方向，或有值得推荐的书单与开源项目，欢迎来信交换想法。
+          </p>
+          <a href="/contact/" class="btn btn-secondary">发一条留言 →</a>
+        </aside>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .now-meta {
+    margin-top: 0.25rem;
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    color: var(--text-muted);
+  }
+
+  .now-meta time {
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  .now-section-title {
+    margin-top: 0.35rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .focus-card {
+    display: grid;
+    grid-template-columns: 2.25rem minmax(0, 1fr);
+    gap: 1rem;
+    align-items: start;
+    padding: 1.35rem 1.5rem;
+  }
+
+  .focus-card__index {
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    font-weight: 600;
+    padding-top: 0.2rem;
+  }
+
+  .focus-card__title {
+    margin: 0;
+    color: var(--text-strong);
+    font-size: 1.06rem;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .focus-card__detail {
+    margin: 0.45rem 0 0;
+    font-size: 0.94rem;
+    line-height: 1.75;
+  }
+
+  .reading-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--border);
+  }
+
+  .reading-item {
+    padding: 1.25rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .reading-item__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.4rem 1rem;
+  }
+
+  .reading-item__title {
+    margin: 0;
+    color: var(--text-strong);
+    font-size: 1.02rem;
+    font-weight: 600;
+  }
+
+  .reading-item__author {
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+  }
+
+  .reading-item__note {
+    margin: 0.5rem 0 0;
+    font-size: 0.93rem;
+    line-height: 1.72;
+  }
+
+  .exploring-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  .exploring-chip {
+    padding: 0.45rem 0.9rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--text);
+    font-size: 0.88rem;
+  }
+
+  .now-footer {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem 1.5rem;
+    padding: 1.4rem 1.5rem;
+  }
+
+  .now-footer:hover {
+    transform: none;
+  }
+
+  .now-footer__text {
+    margin: 0;
+    flex: 1 1 20rem;
+    min-width: 0;
+    font-size: 0.94rem;
+    line-height: 1.7;
+  }
+</style>

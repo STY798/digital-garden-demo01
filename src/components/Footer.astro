@@ -1,0 +1,211 @@
+---
+import { NAV_ITEMS, SITE } from '../config/site';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a href="/" class="footer-title">{SITE.name}</a>
+        <p class="footer-tagline">{SITE.tagline}</p>
+      </div>
+
+      <div class="footer-columns">
+        <div class="footer-group">
+          <p class="footer-label">站内导航</p>
+          <ul class="footer-links">
+            {
+              NAV_ITEMS.filter((item) => item.href !== '/').map((item) => (
+                <li>
+                  <a href={item.href}>{item.label}</a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+
+        <div class="footer-group">
+          <p class="footer-label">订阅与协议</p>
+          <ul class="footer-links">
+            <li><a href="/rss.xml">RSS Feed</a></li>
+            <li><a href="/llms.txt">LLMs.txt (GEO)</a></li>
+            <li><a href="/sitemap-index.xml">Sitemap</a></li>
+            <li><a href="/robots.txt">Robots.txt</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <p class="footer-copy">
+        © {year} {SITE.author} ({SITE.authorEn}) · Astro 7 &amp; Cloudflare Pages + D1
+      </p>
+      <p id="site-views-indicator" class="footer-stats" aria-live="polite">
+        <span class="stat-dot" aria-hidden="true"></span>
+        <span id="site-views-text">边缘统计就绪</span>
+      </p>
+    </div>
+  </div>
+</footer>
+
+<script is:inline>
+  (() => {
+    const label = document.getElementById('site-views-text');
+    const indicator = document.getElementById('site-views-indicator');
+    if (!label || !indicator) return;
+
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 4500);
+
+    fetch('/api/stats?slug=site:total', {
+      headers: { Accept: 'application/json' },
+      signal: controller.signal,
+    })
+      .then((res) => {
+        const type = res.headers.get('content-type') || '';
+        if (!res.ok || !type.includes('application/json')) return null;
+        return res.json();
+      })
+      .then((data) => {
+        if (!data || typeof data !== 'object') return;
+        const count =
+          typeof data.siteViews === 'number'
+            ? data.siteViews
+            : typeof data.views === 'number'
+              ? data.views
+              : null;
+        if (count === null) return;
+        const formatted = new Intl.NumberFormat('zh-CN').format(count);
+        const suffix = data.mode === 'd1' ? ' · D1' : ' · 预览';
+        label.textContent = `全站累计浏览 ${formatted}${suffix}`;
+        indicator.dataset.state = data.mode === 'd1' ? 'live' : 'fallback';
+      })
+      .catch(() => {
+        // 离线或本地 astro dev 未启动 Pages Functions 时保持安静降级
+      })
+      .finally(() => {
+        clearTimeout(timer);
+      });
+  })();
+</script>
+
+<style>
+  .site-footer {
+    margin-top: clamp(2.5rem, 6vw, 4.5rem);
+    border-top: 1px solid var(--border);
+    background-color: var(--bg-elevated);
+    padding-block: clamp(2.25rem, 4.5vw, 3.25rem) clamp(1.75rem, 3vw, 2.25rem);
+  }
+
+  .footer-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 2rem 3rem;
+    padding-bottom: 2rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .footer-brand {
+    max-width: 26rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  .footer-title {
+    color: var(--text-strong);
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    text-decoration: none;
+  }
+
+  .footer-title:hover {
+    color: var(--accent);
+  }
+
+  .footer-tagline {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    line-height: 1.7;
+  }
+
+  .footer-columns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.75rem 3.25rem;
+  }
+
+  .footer-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+
+  .footer-label {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-subtle);
+  }
+
+  .footer-links {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, auto));
+    gap: 0.4rem 1.35rem;
+  }
+
+  .footer-links a {
+    color: var(--text-muted);
+    font-size: 0.875rem;
+    text-decoration: none;
+  }
+
+  .footer-links a:hover {
+    color: var(--accent);
+  }
+
+  .footer-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.5rem;
+    padding-top: 1.35rem;
+    font-size: 0.82rem;
+    color: var(--text-subtle);
+  }
+
+  .footer-copy {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+  }
+
+  .footer-stats {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--text-muted);
+  }
+
+  .stat-dot {
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 9999px;
+    background-color: var(--text-subtle);
+  }
+
+  .footer-stats[data-state='live'] .stat-dot {
+    background-color: var(--accent);
+  }
+</style>

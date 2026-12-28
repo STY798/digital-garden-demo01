@@ -1,0 +1,293 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { ABOUT_DATA, SITE } from '../config/site';
+---
+
+<BaseLayout
+  title="关于"
+  description={`关于 ${SITE.author}（${SITE.authorEn}）：工程信条、经历时间线与日常使用的核心技术栈。`}
+  ogImage="/og/about.png"
+>
+  <div class="container-narrow">
+    <header class="page-header">
+      <p class="eyebrow">ABOUT / PROFILE</p>
+      <h1>关于 {SITE.author}</h1>
+      <div class="meta-row about-role">
+        <span>{SITE.role}</span>
+        <span aria-hidden="true">·</span>
+        <span>{SITE.location}</span>
+        <span aria-hidden="true">·</span>
+        <span class="about-handle">{SITE.handle}</span>
+      </div>
+    </header>
+  </div>
+
+  <section class="page-section">
+    <div class="container-narrow">
+      <div class="about-intro stack-md">
+        {ABOUT_DATA.intro.map((paragraph) => <p>{paragraph}</p>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="page-section" aria-labelledby="principles-heading">
+    <div class="container">
+      <div class="section-head-row">
+        <div>
+          <p class="eyebrow">PRINCIPLES</p>
+          <h2 id="principles-heading" class="section-heading">工程信条</h2>
+        </div>
+        <p class="muted about-note">长期实践中逐渐沉淀的判断基准。</p>
+      </div>
+
+      <div class="grid-2">
+        {
+          ABOUT_DATA.principles.map((principle, idx) => (
+            <article class="spotlight-card principle-card">
+              <span class="principle-card__num">{String(idx + 1).padStart(2, '0')}</span>
+              <h3 class="principle-card__title">{principle.title}</h3>
+              <p class="muted principle-card__body">{principle.body}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="page-section" aria-labelledby="timeline-heading">
+    <div class="container-narrow">
+      <div class="section-head-row">
+        <div>
+          <p class="eyebrow">TIMELINE</p>
+          <h2 id="timeline-heading" class="section-heading">经历与节点</h2>
+        </div>
+      </div>
+
+      <ol class="timeline">
+        {
+          ABOUT_DATA.timeline.map((item) => (
+            <li class="timeline__item">
+              <div class="timeline__period">{item.period}</div>
+              <div class="timeline__content">
+                <h3 class="timeline__role">{item.role}</h3>
+                <p class="muted timeline__summary">{item.summary}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="page-section" aria-labelledby="stack-heading">
+    <div class="container">
+      <div class="section-head-row">
+        <div>
+          <p class="eyebrow">TECH STACK</p>
+          <h2 id="stack-heading" class="section-heading">技术栈矩阵</h2>
+        </div>
+        <a href="/uses/" class="btn btn-ghost">查看日常软硬件装备 →</a>
+      </div>
+
+      <div class="grid-2">
+        {
+          ABOUT_DATA.stack.map((group) => (
+            <div class="spotlight-card stack-card">
+              <h3 class="stack-card__category">{group.category}</h3>
+              <ul class="stack-card__list">
+                {group.items.map((tech) => (
+                  <li class="stack-chip">{tech}</li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="page-section">
+    <div class="container-narrow">
+      <div class="spotlight-card about-cta">
+        <div class="about-cta__copy">
+          <h2 class="about-cta__title">想了解我最近在忙什么？</h2>
+          <p class="muted about-cta__desc">
+            可以去看看随时更新的近况页，或直接写信聊聊你正在构建的产品。
+          </p>
+        </div>
+        <div class="about-cta__actions">
+          <a href="/now/" class="btn btn-secondary">查看近况 / Now</a>
+          <a href="/contact/" class="btn btn-primary">与我联系</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .about-role {
+    font-family: var(--font-sans);
+    font-size: 0.94rem;
+  }
+
+  .about-handle {
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-size: 0.86rem;
+  }
+
+  .about-intro p {
+    margin: 0;
+    color: var(--text);
+    font-size: 1.04rem;
+    line-height: 1.86;
+  }
+
+  .about-note {
+    margin: 0;
+    font-size: 0.9rem;
+  }
+
+  .principle-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    padding: 1.5rem;
+  }
+
+  .principle-card__num {
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+  }
+
+  .principle-card__title {
+    margin: 0;
+    color: var(--text-strong);
+    font-size: 1.1rem;
+    font-weight: 650;
+  }
+
+  .principle-card__body {
+    margin: 0;
+    font-size: 0.94rem;
+    line-height: 1.75;
+  }
+
+  .timeline {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--border);
+  }
+
+  .timeline__item {
+    display: grid;
+    grid-template-columns: 9.5rem minmax(0, 1fr);
+    gap: 1.5rem;
+    padding: 1.4rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .timeline__period {
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    font-weight: 500;
+    padding-top: 0.2rem;
+  }
+
+  .timeline__role {
+    margin: 0;
+    color: var(--text-strong);
+    font-size: 1.05rem;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .timeline__summary {
+    margin: 0.45rem 0 0;
+    font-size: 0.94rem;
+    line-height: 1.75;
+  }
+
+  .stack-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.95rem;
+    padding: 1.4rem 1.5rem;
+  }
+
+  .stack-card__category {
+    margin: 0;
+    color: var(--text-strong);
+    font-size: 1rem;
+    font-weight: 650;
+  }
+
+  .stack-card__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .stack-chip {
+    padding: 0.3rem 0.72rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--bg-elevated);
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+  }
+
+  .about-cta {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem 1.75rem;
+    padding: 1.6rem 1.75rem;
+  }
+
+  .about-cta:hover {
+    transform: none;
+  }
+
+  .about-cta__copy {
+    flex: 1 1 20rem;
+    min-width: 0;
+  }
+
+  .about-cta__title {
+    margin: 0;
+    color: var(--text-strong);
+    font-size: 1.15rem;
+    font-weight: 650;
+  }
+
+  .about-cta__desc {
+    margin: 0.4rem 0 0;
+    font-size: 0.92rem;
+    line-height: 1.65;
+  }
+
+  .about-cta__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  @media (max-width: 640px) {
+    .timeline__item {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.45rem;
+    }
+  }
+</style>

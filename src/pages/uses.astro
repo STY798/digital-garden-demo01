@@ -1,0 +1,107 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { USES_DATA } from '../config/site';
+---
+
+<BaseLayout
+  title="装备 / Uses"
+  description="日常编程、写作与部署所使用的硬件设备、软件工具、终端配置及云端基础设施清单。"
+  ogImage="/og/uses.png"
+>
+  <div class="container-narrow">
+    <header class="page-header">
+      <p class="eyebrow">USES / WORKBENCH</p>
+      <h1>装备 / Uses</h1>
+      <p>{USES_DATA.intro}</p>
+    </header>
+  </div>
+
+  <section class="page-section">
+    <div class="container-narrow">
+      <div class="uses-groups stack-lg">
+        {
+          USES_DATA.groups.map((group, idx) => (
+            <section class="uses-group" aria-labelledby={`uses-group-${idx}`}>
+              <div class="uses-group__header">
+                <span class="uses-group__num">{String(idx + 1).padStart(2, '0')}</span>
+                <h2 id={`uses-group-${idx}`} class="uses-group__title">
+                  {group.title}
+                </h2>
+              </div>
+
+              <dl class="uses-list">
+                {group.items.map((item) => (
+                  <div class="uses-row">
+                    <dt class="uses-row__name">{item.name}</dt>
+                    <dd class="uses-row__detail muted">{item.detail}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .uses-groups {
+    margin-top: 0;
+  }
+
+  .uses-group__header {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+  }
+
+  .uses-group__num {
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    font-weight: 600;
+  }
+
+  .uses-group__title {
+    margin: 0;
+    color: var(--text);
+    font-size: 1.25rem;
+    font-weight: 650;
+    letter-spacing: -0.015em;
+  }
+
+  .uses-list {
+    margin: 0;
+    border-top: 1px solid var(--border);
+  }
+
+  .uses-row {
+    display: grid;
+    grid-template-columns: minmax(11rem, 15rem) minmax(0, 1fr);
+    gap: 0.5rem 1.75rem;
+    padding: 1.1rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .uses-row__name {
+    color: var(--text);
+    font-size: 0.96rem;
+    font-weight: 600;
+    line-height: 1.55;
+  }
+
+  .uses-row__detail {
+    margin: 0;
+    font-size: 0.94rem;
+    line-height: 1.7;
+  }
+
+  @media (max-width: 640px) {
+    .uses-row {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.35rem;
+    }
+  }
+</style>

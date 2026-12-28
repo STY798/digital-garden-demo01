@@ -1,0 +1,315 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PostCard from '../components/PostCard.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import { ARCHITECTURE_PILLARS, PROJECTS, SITE } from '../config/site';
+import { getPublishedPosts, getReadingTime } from '../lib/posts';
+
+const allPosts = await getPublishedPosts();
+const latestPosts = allPosts.slice(0, 3);
+const featuredProjects = PROJECTS.filter((project) => project.featured);
+const displayedProjects = featuredProjects.length > 0 ? featuredProjects.slice(0, 3) : PROJECTS.slice(0, 3);
+---
+
+<BaseLayout ogImage="/og/home.png">
+  <section class="hero page-section">
+    <div class="container">
+      <div class="hero__inner">
+        <p class="eyebrow hero__kicker">
+          {SITE.authorEn} · {SITE.location}
+        </p>
+        <h1 class="hero__title">{SITE.tagline}</h1>
+        <p class="hero__lead">{SITE.description}</p>
+
+        <div class="hero__actions">
+          <a href="/blog/" class="btn btn-primary">阅读技术文章</a>
+          <a href="/projects/" class="btn btn-secondary">探索项目作品</a>
+        </div>
+
+        <dl class="hero__stats" aria-label="站点概览数据">
+          <div class="hero__stat">
+            <dt>已发布文章</dt>
+            <dd>{allPosts.length} 篇</dd>
+          </div>
+          <div class="hero__stat">
+            <dt>项目与实验</dt>
+            <dd>{PROJECTS.length} 个</dd>
+          </div>
+          <div class="hero__stat">
+            <dt>混合架构</dt>
+            <dd>95% 静态 + 5% D1</dd>
+          </div>
+          <div class="hero__stat">
+            <dt>月度运维成本</dt>
+            <dd>¥0 / 月</dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="page-section" aria-labelledby="pillars-heading">
+    <div class="container">
+      <div class="section-head-row">
+        <div>
+          <p class="eyebrow">ARCHITECTURE</p>
+          <h2 id="pillars-heading" class="section-heading">为什么是 95% 静态 + 5% 边缘 D1</h2>
+        </div>
+        <p class="muted section-subtitle">
+          把内容构建留在编译期，把轻量交互留给边缘节点。
+        </p>
+      </div>
+
+      <div class="grid-2">
+        {
+          ARCHITECTURE_PILLARS.map((pillar) => (
+            <article class="spotlight-card pillar-card">
+              <div class="pillar-card__head">
+                <span class="pillar-card__index">{pillar.index}</span>
+                <span class="badge pillar-card__metric">{pillar.metric}</span>
+              </div>
+              <h3 class="pillar-card__title">{pillar.title}</h3>
+              <p class="pillar-card__subtitle">{pillar.subtitle}</p>
+              <p class="pillar-card__desc muted">{pillar.description}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="page-section" aria-labelledby="featured-projects-heading">
+    <div class="container">
+      <div class="section-head-row">
+        <div>
+          <p class="eyebrow">PROJECTS</p>
+          <h2 id="featured-projects-heading" class="section-heading">精选项目与工具</h2>
+        </div>
+        <a href="/projects/" class="btn btn-ghost">查看全部项目 →</a>
+      </div>
+
+      <div class="grid-3">
+        {displayedProjects.map((project) => <ProjectCard project={project} />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="page-section" aria-labelledby="latest-writing-heading">
+    <div class="container">
+      <div class="section-head-row">
+        <div>
+          <p class="eyebrow">WRITING</p>
+          <h2 id="latest-writing-heading" class="section-heading">近期思考与工程笔记</h2>
+        </div>
+        <a href="/blog/" class="btn btn-ghost">浏览全部 {allPosts.length} 篇 →</a>
+      </div>
+
+      <div class="grid-3">
+        {
+          latestPosts.map((post) => (
+            <PostCard post={post} readingTime={getReadingTime(post.body)} />
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="page-section closing-section" aria-labelledby="closing-cta-heading">
+    <div class="container">
+      <div class="spotlight-card closing-strip">
+        <div class="closing-strip__copy">
+          <p class="eyebrow">OPEN GARDEN · GEO READY</p>
+          <h2 id="closing-cta-heading" class="closing-strip__title">
+            欢迎交流技术思路，也为 AI 检索提供结构化索引
+          </h2>
+          <p class="muted closing-strip__desc">
+            如果你对这里的架构实现、开源工具或文章细节有想法，欢迎直接留言；你也可以查看面向大模型的站内目录。
+          </p>
+        </div>
+        <div class="closing-strip__actions">
+          <a href="/contact/" class="btn btn-primary">写信 / 留言</a>
+          <a href="/llms.txt" class="btn btn-secondary">查看 llms.txt</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .hero {
+    padding-top: clamp(3rem, 7vw, 5.5rem);
+    padding-bottom: clamp(2.5rem, 5vw, 4rem);
+  }
+
+  .hero__inner {
+    max-width: 52rem;
+  }
+
+  .hero__kicker {
+    margin-bottom: 1.1rem;
+  }
+
+  .hero__title {
+    margin: 0;
+    color: var(--text-strong);
+    font-size: clamp(1.9rem, 4.1vw, 3.05rem);
+    font-weight: 700;
+    line-height: 1.24;
+    letter-spacing: -0.028em;
+    text-wrap: balance;
+  }
+
+  .hero__lead {
+    margin: 1.35rem 0 0;
+    max-width: 42rem;
+    color: var(--text-muted);
+    font-size: clamp(1rem, 1.8vw, 1.15rem);
+    line-height: 1.75;
+  }
+
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.85rem;
+    margin-top: 2rem;
+  }
+
+  .hero__stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.25rem;
+    margin: 2.75rem 0 0;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .hero__stat {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+
+  .hero__stat dt {
+    color: var(--text-muted);
+    font-size: 0.78rem;
+    letter-spacing: 0.02em;
+  }
+
+  .hero__stat dd {
+    margin: 0;
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 0.96rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .section-subtitle {
+    margin: 0;
+    max-width: 24rem;
+    font-size: 0.92rem;
+  }
+
+  .pillar-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    padding: 1.5rem;
+  }
+
+  .pillar-card__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.25rem;
+  }
+
+  .pillar-card__index {
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+  }
+
+  .pillar-card__metric {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+  }
+
+  .pillar-card__title {
+    margin: 0;
+    color: var(--text);
+    font-size: 1.15rem;
+    font-weight: 650;
+    line-height: 1.35;
+    letter-spacing: -0.015em;
+  }
+
+  .pillar-card__subtitle {
+    margin: 0;
+    color: var(--accent);
+    font-size: 0.86rem;
+    font-weight: 500;
+  }
+
+  .pillar-card__desc {
+    margin: 0.15rem 0 0;
+    font-size: 0.93rem;
+    line-height: 1.7;
+  }
+
+  .closing-section {
+    padding-bottom: clamp(3rem, 6vw, 5rem);
+  }
+
+  .closing-strip {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem 2rem;
+    padding: clamp(1.5rem, 3.5vw, 2.25rem);
+  }
+
+  .closing-strip:hover {
+    transform: none;
+  }
+
+  .closing-strip__copy {
+    flex: 1 1 22rem;
+    min-width: 0;
+  }
+
+  .closing-strip__title {
+    margin: 0.45rem 0 0;
+    color: var(--text-strong);
+    font-size: clamp(1.25rem, 2.4vw, 1.55rem);
+    font-weight: 650;
+    line-height: 1.35;
+    letter-spacing: -0.02em;
+  }
+
+  .closing-strip__desc {
+    margin: 0.65rem 0 0;
+    max-width: 38rem;
+    font-size: 0.94rem;
+    line-height: 1.7;
+  }
+
+  .closing-strip__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: center;
+  }
+
+  @media (max-width: 768px) {
+    .hero__stats {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem 1.25rem;
+    }
+  }
+</style>

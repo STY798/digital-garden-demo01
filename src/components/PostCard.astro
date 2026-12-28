@@ -1,0 +1,101 @@
+---
+import { formatDate, getReadingTime, type BlogPost } from '../lib/posts';
+
+export interface Props {
+  post: BlogPost;
+  readingTime?: number;
+}
+
+const { post, readingTime } = Astro.props;
+const minutes = readingTime ?? getReadingTime(post.body);
+const href = `/blog/${post.id}/`;
+---
+
+<article class="spotlight-card post-card" data-tags={post.data.tags.join(',')}>
+  <div class="post-card-meta meta-row">
+    <time datetime={post.data.pubDate.toISOString()}>
+      {formatDate(post.data.pubDate)}
+    </time>
+    <span aria-hidden="true">·</span>
+    <span>约 {minutes} 分钟阅读</span>
+    {post.data.featured && <span class="badge badge-accent">精选</span>}
+  </div>
+
+  <h3 class="post-card-title">
+    <a class="post-card-link" href={href}>
+      {post.data.title}
+    </a>
+  </h3>
+
+  <p class="post-card-desc">{post.data.description}</p>
+
+  <div class="post-card-footer">
+    <div class="post-card-tags" aria-label="文章标签">
+      {post.data.tags.slice(0, 4).map((tag) => <span class="tag-pill">#{tag}</span>)}
+    </div>
+    <span class="post-card-cta" aria-hidden="true">阅读全文 →</span>
+  </div>
+</article>
+
+<style>
+  .post-card {
+    gap: 0.85rem;
+    height: 100%;
+  }
+
+  .post-card-meta {
+    justify-content: flex-start;
+  }
+
+  .post-card-title {
+    font-size: clamp(1.12rem, 1.55vw, 1.28rem);
+    line-height: 1.35;
+    letter-spacing: -0.02em;
+  }
+
+  .post-card-link {
+    color: var(--text-strong);
+    text-decoration: none;
+  }
+
+  .post-card-link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .post-card:hover .post-card-link {
+    color: var(--accent);
+  }
+
+  .post-card-desc {
+    color: var(--text-muted);
+    font-size: 0.94rem;
+    line-height: 1.72;
+    flex: 1 1 auto;
+  }
+
+  .post-card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem 1rem;
+    padding-top: 0.85rem;
+    margin-top: 0.25rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .post-card-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .post-card-cta {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--accent);
+    white-space: nowrap;
+  }
+</style>

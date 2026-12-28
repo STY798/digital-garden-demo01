@@ -1,0 +1,121 @@
+/*
+ * Design Tokens — Editorial Obsidian Charcoal (Dark) + Warm Alabaster Paper (Light)
+ * Botanical Emerald-Teal accent palette with strict contrast & zero visual clutter.
+ */
+
+:root {
+  color-scheme: dark;
+
+  /* Core Surfaces */
+  --bg: #0e1116;
+  --bg-elevated: #12161d;
+  --surface: #151921;
+  --surface-hover: #1b212b;
+  --surface-code: #11151c;
+  --nav-bg: rgba(21, 25, 33, 0.94);
+
+  /* Hairline Borders */
+  --border: rgba(230, 235, 242, 0.09);
+  --border-strong: rgba(230, 235, 242, 0.17);
+
+  /* Ink Hierarchy */
+  --text: #e6ebf2;
+  --text-strong: #f6f9fc;
+  --text-muted: #98a2b3;
+  --text-subtle: #6f7a8c;
+
+  /* Botanical Emerald-Teal Accent */
+  --accent: #10b981;
+  --accent-hover: #2dd4bf;
+  --accent-contrast: #042118;
+  --accent-soft: rgba(16, 185, 129, 0.13);
+  --accent-border: rgba(16, 185, 129, 0.3);
+
+  /* Semantic Status */
+  --success: #34d399;
+  --success-soft: rgba(16, 185, 129, 0.14);
+  --error: #f87171;
+  --error-soft: rgba(248, 113, 113, 0.12);
+  --badge-shipped-bg: rgba(45, 212, 191, 0.12);
+  --badge-shipped-ink: #5eead4;
+  --badge-lab-bg: rgba(245, 158, 11, 0.12);
+  --badge-lab-ink: #fbbf24;
+
+  /* Ambient Depth (no colored glowing borders, no grid patterns) */
+  --ambient-top: radial-gradient(
+    ellipse 74% 42% at 50% -12%,
+    rgba(16, 185, 129, 0.11),
+    rgba(45, 212, 191, 0.03) 46%,
+    transparent 74%
+  );
+  --spotlight-color: rgba(45, 212, 191, 0.08);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.28);
+  --shadow-md: 0 10px 28px -12px rgba(0, 0, 0, 0.45);
+  --shadow-nav: 0 12px 32px -14px rgba(0, 0, 0, 0.55);
+
+  /* Typography */
+  --font-sans: 'Plus Jakarta Sans', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC',
+    'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Radii */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.875rem;
+  --radius-lg: 1.25rem;
+  --radius-pill: 9999px;
+
+  /* Layout Rhythm */
+  --container-max: 1080px;
+  --container-narrow: 760px;
+  --header-height: 4.25rem;
+
+  /* Transitions */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 150ms;
+  --dur-med: 240ms;
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+
+  --bg: #faf9f6;
+  --bg-elevated: #f3f1eb;
+  --surface: #ffffff;
+  --surface-hover: #f7f5f0;
+  --surface-code: #f4f2ec;
+  --nav-bg: rgba(255, 255, 255, 0.94);
+
+  --border: rgba(23, 25, 28, 0.09);
+  --border-strong: rgba(23, 25, 28, 0.18);
+
+  --text: #17191c;
+  --text-strong: #0d0f12;
+  --text-muted: #525965;
+  --text-subtle: #6f7684;
+
+  --accent: #0d7c66;
+  --accent-hover: #0a6351;
+  --accent-contrast: #ffffff;
+  --accent-soft: rgba(13, 124, 102, 0.09);
+  --accent-border: rgba(13, 124, 102, 0.24);
+
+  --success: #0d7c66;
+  --success-soft: rgba(13, 124, 102, 0.1);
+  --error: #c83333;
+  --error-soft: rgba(200, 51, 51, 0.09);
+  --badge-shipped-bg: rgba(13, 124, 102, 0.1);
+  --badge-shipped-ink: #0a6351;
+  --badge-lab-bg: rgba(180, 83, 9, 0.1);
+  --badge-lab-ink: #92400e;
+
+  --ambient-top: radial-gradient(
+    ellipse 74% 40% at 50% -12%,
+    rgba(13, 124, 102, 0.075),
+    rgba(16, 185, 129, 0.02) 46%,
+    transparent 72%
+  );
+  --spotlight-color: rgba(13, 124, 102, 0.055);
+  --shadow-sm: 0 1px 2px rgba(23, 25, 28, 0.05);
+  --shadow-md: 0 12px 28px -14px rgba(23, 25, 28, 0.11);
+  --shadow-nav: 0 10px 28px -14px rgba(23, 25, 28, 0.12);
+}

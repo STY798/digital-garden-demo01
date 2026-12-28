@@ -1,0 +1,28 @@
+name = "digital-garden-demo01"
+compatibility_date = "2026-12-01"
+
+# 注意：默认注释掉 pages_build_output_dir，使本文件仅用于本地 wrangler pages dev 调试，
+# 避免 Cloudflare Pages 在 Git 自动部署时接管生产配置并锁定网页端 Settings -> Bindings。
+# 如果你改用方式 B（通过 Wrangler 文件托管生产环境绑定），请先将下方 database_id 替换为
+# 真实 D1 Database ID，再取消下一行注释：
+# pages_build_output_dir = "dist"
+
+# Cloudflare D1 数据库绑定配置
+# ---------------------------------------------------------------------------
+# 方式 A（推荐 - Cloudflare Pages 网页控制台自动部署）：
+#   保持上方 pages_build_output_dir 处于注释状态，无需修改下方占位 database_id。
+#   直接在 Cloudflare Dashboard 中打开：
+#   Workers & Pages -> digital-garden-demo01 -> Settings -> Bindings -> Add -> D1 database
+#   变量名（Variable name）填 DB，数据库选择 garden-db，保存后重新部署即可生效。
+#
+# 方式 B（可选 - 本地使用 wrangler pages dev 调试，或用 wrangler.toml 托管生产绑定）：
+#   1. 在 Cloudflare Dashboard -> Storage & Databases -> D1 SQL Database
+#      中点击你创建的 garden-db，在概览页复制 Database ID；
+#   2. 将下方 database_id 替换为真实 ID；
+#   3. 本地调试可运行 `npx wrangler pages dev dist`；若要由 wrangler.toml 接管线上生产绑定，
+#      再取消上方 `pages_build_output_dir = "dist"` 的注释。
+# ---------------------------------------------------------------------------
+[[d1_databases]]
+binding = "DB"
+database_name = "garden-db"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"

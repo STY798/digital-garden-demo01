@@ -1,0 +1,79 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="页面未找到"
+  description="你访问的页面可能已经移动、归档或暂不存在。"
+  noindex={true}
+>
+  <section class="page-section not-found">
+    <div class="container-narrow">
+      <div class="spotlight-card not-found__card">
+        <p class="eyebrow">HTTP 404 · PATH NOT FOUND</p>
+        <p class="not-found__code" aria-hidden="true">404</p>
+        <h1 class="not-found__title">花园里还没有这条小径</h1>
+        <p class="muted not-found__desc">
+          你访问的链接可能已更改路径、被归档，或者尚未对外发布。可以从下面几个常用入口继续浏览。
+        </p>
+
+        <div class="not-found__actions">
+          <a href="/" class="btn btn-primary">返回首页</a>
+          <a href="/blog/" class="btn btn-secondary">浏览文章</a>
+          <a href="/projects/" class="btn btn-ghost">查看项目</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .not-found {
+    padding-top: clamp(3.5rem, 8vw, 6.5rem);
+    padding-bottom: clamp(4rem, 9vw, 7rem);
+  }
+
+  .not-found__card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: clamp(2rem, 5vw, 3.25rem);
+  }
+
+  .not-found__card:hover {
+    transform: none;
+  }
+
+  .not-found__code {
+    margin: 0.75rem 0 0;
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-size: clamp(3.5rem, 10vw, 5.5rem);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.04em;
+  }
+
+  .not-found__title {
+    margin: 1rem 0 0;
+    color: var(--text-strong);
+    font-size: clamp(1.5rem, 3.2vw, 2.1rem);
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+  }
+
+  .not-found__desc {
+    margin: 0.85rem 0 0;
+    max-width: 34rem;
+    font-size: 0.98rem;
+    line-height: 1.75;
+  }
+
+  .not-found__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 2rem;
+  }
+</style>

@@ -1,0 +1,122 @@
+---
+title: "用 Astro Islands 做到 Lighthouse 满分的 7 个工程细节"
+ogTitle: "Seven Engineering Details for Lighthouse 100 with Astro Islands"
+description: "从零 JS 首页、关键 CSS 内联、本地字体子集，到 client:visible 懒水合与无 FOUC 主题切换，复盘个人站点稳定达到 97-100 分的实战清单。"
+pubDate: 2026-12-19
+tags:
+  - 性能优化
+  - Astro
+  - 前端工程
+  - Lighthouse
+draft: false
+featured: true
+---
+
+很多人把 Lighthouse 95+ 分当成上线前突击刷分的指标，但在内容型网站上，高分背后的每一项指标——LCP、CLS、INP、可访问性与 SEO——其实都在诚实地反映一件事：**网页有没有在浪费读者的设备电量与等待耐心。**
+
+在搭建这座 Astro 7 数字花园的过程中，我整理了一份可直接复用的 7 项工程清单，不需要黑魔法，靠克制的架构就能在桌面与移动端稳定跑出接近满分的体验。
+
+## 1. 首页坚持零框架 JavaScript
+
+现代单页应用（SPA）最隐蔽的性能税，是即使用户只是想看一眼你的自我介绍和文章列表，浏览器也不得不先下载、解析并执行几十到上百 KB 的框架运行时。
+
+在 Astro 中，所有 `.astro` 组件默认只输出纯净 HTML。我们的首页、导航栏、页脚、文章卡片和项目卡片全部不引入 React：
+
+- **导航抽屉与主题切换**：不到 25 行原生 DOM 脚本，无需虚拟 DOM diff。
+- **文章标签筛选**：用 `data-tags` 属性加十几行原生事件委托即可瞬时响应。
+- **卡片微光反馈**：单次全局 `pointermove` 委托更新两个 CSS 变量 `--mx` / `--my`。
+
+结果非常直接：首页首屏脚本开销接近于零，主线程阻塞时间（TBT）基本归零。
+
+## 2. 交互群岛按需使用 `client:visible`
+
+并不是全站排斥 React——当需要管理异步请求、防抖校验、表单状态与加载提示时，React 19 依然非常顺手。关键在于**隔离边界与水合时机**。
+
+```astro
+---
+import ArticleStats from '../../components/ArticleStats';
+---
+
+<!-- 仅当读者滚动到文末互动区时，才加载并水合这块 React 岛屿 -->
+<ArticleStats client:visible slug={`blog/${post.id}`} />
+```
+
+对比不同的水合策略：
+
+| 组件场景 | 推荐指令 | 工程原因 |
+| --- | --- | --- |
+| 首页展示、卡片、导航、页脚 | 无（纯 `.astro`） | 零运行时体积，首屏瞬开 |
+| 文末阅读统计与点赞按钮 | `client:visible` | 位于首屏之下，不抢占首屏网络与主线程 |
+| 联系页面主表单 | `client:load` | 位于独立 `/contact/` 页面首屏核心交互区 |
+
+## 3. 内联样式表，消除关键渲染路径阻塞
+
+小型到中型个人站点的完整设计系统 CSS 经过压缩后通常只有 6 KB ~ 12 KB。如果拆成多个外链样式文件，移动端高延迟网络下光是一次额外的 RTT 就可能让首次内容绘制（FCP）慢上 150ms。
+
+在 `astro.config.mjs` 中打开 `build.inlineStylesheets: 'always'`，Astro 会将样式直接内联进 HTML `<head>`，浏览器拿到第一包 HTML 就能立即完成最终排版，完全没有外部样式表往返阻塞。
+
+## 4. 本地自托管关键字体，拒绝外部字体抖动
+
+直接引用第三方 CDN 字体存在两个隐患：一是国内或跨区访问不稳定，二是额外建立 TLS 连接拉长字体首帧时间。
+
+我们使用 `@fontsource/plus-jakarta-sans`（仅加载 400/500/600/700 四个字重）与 `@fontsource/jetbrains-mono`（仅加载 400/500 两个字重）做西文与代码排版，中文则交由各操作系统自带的高质量系统黑体栈（`PingFang SC`、`Hiragino Sans GB`、`Noto Sans SC`、`Microsoft YaHei`）：
+
+```css
+:root {
+  --font-sans: 'Plus Jakarta Sans', 'PingFang SC', 'Hiragino Sans GB',
+    'Noto Sans SC', 'Microsoft YaHei', -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+```
+
+这样既拥有精致的西文标题几何质感与代码等宽识别度，又避免了动辄数兆的中文字体包拖垮首屏加载。
+
+## 5. 在 `<head>` 同步初始化主题，杜绝白屏闪烁（FOUC）
+
+支持浅色与深色双主题时，如果在组件挂载后再读 `localStorage`，深色模式用户每次刷新页面都会被一道刺眼的白光闪一下。
+
+解决方式是在 `<head>` 中放置一段极短的同步内联脚本，在首次绘制前就把 `data-theme` 写到 `<html>` 元素上：
+
+```html
+<script is:inline>
+  (() => {
+    const saved = localStorage.getItem('theme');
+    const prefersLight = window.matchMedia('(prefers-color-scheme: light)').matches;
+    const theme = saved === 'light' || saved === 'dark' ? saved : prefersLight ? 'light' : 'dark';
+    document.documentElement.dataset.theme = theme;
+  })();
+</script>
+```
+
+同时配合 CSS 的 `color-scheme: dark` 与 `color-scheme: light`，连原生滚动条与表单控件都会在首帧保持一致配色。
+
+## 6. 慎用 `backdrop-filter` 与全屏重绘动效
+
+许多暗色模板喜欢在固定导航栏和每张卡片上叠加高半径 `backdrop-filter: blur(20px)` 与超大范围发光阴影，在普通笔记本核显和移动端滚动时极易掉帧。
+
+更好的视觉层次来自**精准的明度阶梯、1px 细线描边与温和的原生径向氛围光**。把微交互限制在精细指针设备且用户未开启「减少动态效果」的前提下：
+
+```css
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .spotlight-card:hover::before {
+    opacity: 1;
+  }
+}
+```
+
+## 7. 把 SEO 与可访问性当作默认基线
+
+Lighthouse 的 Accessibility 和 SEO 满分同样不难达成，只要从底层组件开始守住几条铁律：
+
+### 语义与对比度基线
+
+- 每个页面有且只有一个 `<h1>`，标题层级按 `h1 -> h2 -> h3` 递进，不跳级。
+- 正文与次级灰字在深浅两套主题下均满足 WCAG AA 以上对比度，不为了「高级感」把文字调得看不清。
+- 所有交互按钮具备清晰的 `:focus-visible` 焦点轮廓与至少 44px 触控热区，页首提供跳至正文链接（Skip Link）。
+
+### 机器可读的站点协议
+
+- `robots.txt` 中的 `Sitemap` 必须使用包含协议和域名的完整绝对 URL。
+- 每页输出唯一的 `canonical`、`og:image`（1200×630）与结构化 `JSON-LD`。
+
+性能优化的终点不是炫技，而是让技术基础设施悄无声息地退居幕后，让读者打开链接的瞬间，只看见文字和想法本身。

@@ -1,0 +1,254 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostCard from '../../components/PostCard.astro';
+import { getAllTags, getPublishedPosts, getReadingTime } from '../../lib/posts';
+
+const posts = await getPublishedPosts();
+const tags = getAllTags(posts);
+---
+
+<BaseLayout
+  title="文章"
+  description="围绕静态优先架构、Cloudflare 边缘计算、性能优化与数字花园方法论的技术长文与工程笔记。"
+  ogImage="/og/blog.png"
+>
+  <div class="container">
+    <header class="page-header">
+      <p class="eyebrow">WRITING / ARCHIVE</p>
+      <h1>文章归档</h1>
+      <p>
+        记录构建低运维、高性能 Web 系统与长期数字花园过程中的一线实践与思考。
+      </p>
+    </header>
+  </div>
+
+  <section class="page-section blog-archive" aria-labelledby="blog-list-heading">
+    <div class="container">
+      <h2 id="blog-list-heading" class="sr-only">全部文章列表</h2>
+
+      <div class="blog-toolbar">
+        <div class="tag-filter-bar" role="group" aria-label="按标签筛选文章">
+          <button
+            type="button"
+            class="tag-pill is-active"
+            data-tag-filter="all"
+            aria-pressed="true"
+          >
+            <span>全部</span>
+            <span class="tag-pill__count">{posts.length}</span>
+          </button>
+          {
+            tags.map(({ tag, count }) => (
+              <button
+                type="button"
+                class="tag-pill"
+                data-tag-filter={tag}
+                aria-pressed="false"
+              >
+                <span>{tag}</span>
+                <span class="tag-pill__count">{count}</span>
+              </button>
+            ))
+          }
+        </div>
+
+        <p class="muted blog-count" data-blog-count aria-live="polite">
+          共 <strong>{posts.length}</strong> 篇文章
+        </p>
+      </div>
+
+      <div class="blog-grid" data-post-list>
+        {
+          posts.map((post) => (
+            <div class="blog-grid__item" data-post-tags={JSON.stringify(post.data.tags)}>
+              <PostCard post={post} readingTime={getReadingTime(post.body)} />
+            </div>
+          ))
+        }
+      </div>
+
+      <div class="spotlight-card blog-empty" data-blog-empty hidden>
+        <p class="blog-empty__title">当前标签下暂无匹配文章</p>
+        <p class="muted blog-empty__desc">你可以重置筛选条件，查看全部已发布文章。</p>
+        <button type="button" class="btn btn-secondary" data-reset-filter>
+          显示全部文章
+        </button>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  function initTagFilter() {
+    const buttons = Array.from(
+      document.querySelectorAll<HTMLButtonElement>('[data-tag-filter]')
+    );
+    const items = Array.from(
+      document.querySelectorAll<HTMLElement>('[data-post-tags]')
+    );
+    const countEl = document.querySelector<HTMLElement>('[data-blog-count]');
+    const emptyEl = document.querySelector<HTMLElement>('[data-blog-empty]');
+    const resetBtn = document.querySelector<HTMLButtonElement>('[data-reset-filter]');
+
+    if (buttons.length === 0 || items.length === 0) return;
+
+    const totalCount = items.length;
+
+    const applyFilter = (rawTag: string | null, syncUrl: boolean) => {
+      const normalized = rawTag && rawTag.trim().length > 0 ? rawTag.trim() : 'all';
+      let visibleCount = 0;
+
+      for (const item of items) {
+        let postTags: string[] = [];
+        try {
+          const parsed: unknown = JSON.parse(item.dataset.postTags ?? '[]');
+          if (Array.isArray(parsed)) {
+            postTags = parsed.filter((t): t is string => typeof t === 'string');
+          }
+        } catch {
+          postTags = [];
+        }
+
+        const matched = normalized === 'all' || postTags.includes(normalized);
+        item.hidden = !matched;
+        if (matched) visibleCount += 1;
+      }
+
+      for (const btn of buttons) {
+        const isCurrent = btn.dataset.tagFilter === normalized;
+        btn.classList.toggle('is-active', isCurrent);
+        btn.setAttribute('aria-pressed', String(isCurrent));
+      }
+
+      if (countEl) {
+        if (normalized === 'all') {
+          countEl.innerHTML = `共 <strong>${totalCount}</strong> 篇文章`;
+        } else {
+          countEl.textContent = `标签「${normalized}」下共 ${visibleCount} / ${totalCount} 篇文章`;
+        }
+      }
+
+      if (emptyEl) {
+        emptyEl.hidden = visibleCount > 0;
+      }
+
+      if (syncUrl) {
+        const nextUrl = new URL(window.location.href);
+        if (normalized === 'all') {
+          nextUrl.searchParams.delete('tag');
+        } else {
+          nextUrl.searchParams.set('tag', normalized);
+        }
+        window.history.replaceState({}, '', `${nextUrl.pathname}${nextUrl.search}${nextUrl.hash}`);
+      }
+    };
+
+    for (const btn of buttons) {
+      btn.addEventListener('click', () => {
+        applyFilter(btn.dataset.tagFilter ?? 'all', true);
+      });
+    }
+
+    resetBtn?.addEventListener('click', () => {
+      applyFilter('all', true);
+    });
+
+    const initialTag = new URLSearchParams(window.location.search).get('tag');
+    applyFilter(initialTag, false);
+
+    window.addEventListener('popstate', () => {
+      const currentTag = new URLSearchParams(window.location.search).get('tag');
+      applyFilter(currentTag, false);
+    });
+  }
+
+  initTagFilter();
+</script>
+
+<style>
+  .blog-intro {
+    margin: 0.75rem 0 0;
+    max-width: 40rem;
+    font-size: 1rem;
+    line-height: 1.75;
+  }
+
+  .blog-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem 1.5rem;
+    margin-bottom: 2rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .tag-filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .tag-pill__count {
+    font-family: var(--font-mono);
+    font-size: 0.75em;
+    opacity: 0.72;
+  }
+
+  .blog-count {
+    margin: 0;
+    font-size: 0.88rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .blog-count :global(strong) {
+    color: var(--text);
+    font-family: var(--font-mono);
+  }
+
+  .blog-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+
+  .blog-grid__item[hidden] {
+    display: none;
+  }
+
+  .blog-grid__item > :global(*) {
+    height: 100%;
+  }
+
+  .blog-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 2rem;
+    margin-top: 1rem;
+  }
+
+  .blog-empty[hidden] {
+    display: none;
+  }
+
+  .blog-empty__title {
+    margin: 0;
+    color: var(--text);
+    font-size: 1.1rem;
+    font-weight: 600;
+  }
+
+  .blog-empty__desc {
+    margin: 0;
+    font-size: 0.94rem;
+  }
+
+  @media (max-width: 768px) {
+    .blog-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

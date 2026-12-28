@@ -1,0 +1,139 @@
+---
+import type { PROJECTS } from '../config/site';
+
+export interface Props {
+  project: (typeof PROJECTS)[number];
+}
+
+const { project } = Astro.props;
+
+const statusClassMap: Record<(typeof PROJECTS)[number]['status'], string> = {
+  Active: 'badge-active',
+  Shipped: 'badge-shipped',
+  Lab: 'badge-lab',
+};
+
+const isExternalHref = /^https?:\/\//.test(project.href);
+---
+
+<article class="spotlight-card project-card">
+  <div class="project-card-head">
+    <span class:list={['badge', statusClassMap[project.status]]}>{project.status}</span>
+    <span class="project-year">{project.year}</span>
+  </div>
+
+  <div class="project-card-body">
+    <h3 class="project-name">{project.name}</h3>
+    <p class="project-tagline">{project.tagline}</p>
+    <p class="project-desc">{project.description}</p>
+  </div>
+
+  <div class="project-stack" aria-label="技术栈">
+    {project.stack.map((tech) => <span class="tag-pill">{tech}</span>)}
+  </div>
+
+  <div class="project-links">
+    <a
+      class="project-link"
+      href={project.href}
+      target={isExternalHref ? '_blank' : undefined}
+      rel={isExternalHref ? 'noopener noreferrer' : undefined}
+    >
+      查看项目 →
+    </a>
+    {
+      project.repo && (
+        <a
+          class="project-link project-link-muted"
+          href={project.repo}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          GitHub 源码 ↗
+        </a>
+      )
+    }
+  </div>
+</article>
+
+<style>
+  .project-card {
+    gap: 1rem;
+    height: 100%;
+  }
+
+  .project-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .project-year {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--text-subtle);
+  }
+
+  .project-card-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    flex: 1 1 auto;
+  }
+
+  .project-name {
+    font-size: 1.2rem;
+    letter-spacing: -0.022em;
+    color: var(--text-strong);
+  }
+
+  .project-tagline {
+    color: var(--text);
+    font-size: 0.92rem;
+    font-weight: 500;
+    line-height: 1.55;
+  }
+
+  .project-desc {
+    color: var(--text-muted);
+    font-size: 0.89rem;
+    line-height: 1.7;
+  }
+
+  .project-stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.38rem;
+  }
+
+  .project-links {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+    padding-top: 0.85rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .project-link {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--accent);
+    text-decoration: none;
+  }
+
+  .project-link:hover {
+    color: var(--accent-hover);
+    text-decoration: underline;
+  }
+
+  .project-link-muted {
+    color: var(--text-muted);
+  }
+
+  .project-link-muted:hover {
+    color: var(--text-strong);
+  }
+</style>

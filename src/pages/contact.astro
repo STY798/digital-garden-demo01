@@ -1,0 +1,305 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ContactForm from '../components/ContactForm';
+import { SITE } from '../config/site';
+---
+
+<BaseLayout
+  title="联系"
+  description="通过隐私优先的 Cloudflare D1 蜜罐留言表单，或直接通过邮箱与社交渠道取得联系。"
+  ogImage="/og/contact.png"
+>
+  <div class="container">
+    <header class="page-header">
+      <p class="eyebrow">CONTACT / SAY HELLO</p>
+      <h1>联系与留言</h1>
+      <p>
+        无论是技术方案交流、开源项目合作、文章勘误，还是想聊聊数字花园的搭建经验，都欢迎直接留个言。
+      </p>
+    </header>
+  </div>
+
+  <section class="page-section">
+    <div class="container">
+      <div class="contact-grid">
+        <div class="spotlight-card contact-panel">
+          <div class="contact-panel__head">
+            <h2 class="contact-panel__title">在线留言</h2>
+            <span class="badge badge-accent">Edge D1 · 蜜罐防护</span>
+          </div>
+          <ContactForm client:load />
+        </div>
+
+        <aside class="contact-sidebar stack-md" aria-label="其他联系方式与隐私说明">
+          <div class="spotlight-card sidebar-card">
+            <p class="eyebrow">DIRECT CHANNELS</p>
+            <h2 class="sidebar-card__title">直接联系渠道</h2>
+
+            <dl class="channel-list">
+              <div class="channel-item">
+                <dt>电子邮箱</dt>
+                <dd>
+                  <a href={`mailto:${SITE.email}`} class="channel-link">{SITE.email}</a>
+                </dd>
+              </div>
+              <div class="channel-item">
+                <dt>所在时区</dt>
+                <dd>{SITE.location}</dd>
+              </div>
+            </dl>
+
+            <ul class="social-list">
+              {
+                SITE.socials.map((social) => {
+                  const isExternal = social.href.startsWith('http');
+                  return (
+                    <li>
+                      <a
+                        href={social.href}
+                        target={isExternal ? '_blank' : undefined}
+                        rel={isExternal ? 'noopener noreferrer' : undefined}
+                        class="social-row"
+                      >
+                        <span class="social-row__label">{social.label}</span>
+                        <span class="social-row__handle">
+                          {social.handle} {isExternal ? '↗' : '→'}
+                        </span>
+                      </a>
+                    </li>
+                  );
+                })
+              }
+            </ul>
+          </div>
+
+          <div class="spotlight-card sidebar-card">
+            <p class="eyebrow">PRIVACY-FIRST FORM</p>
+            <h2 class="sidebar-card__title">为什么这里没有验证码？</h2>
+            <p class="muted sidebar-card__text">
+              表单不接入任何第三方 SaaS 脚本或侵入式 CAPTCHA，而是通过内置不可见蜜罐字段（Honeypot）在 Cloudflare Edge 层静默拦截自动爬虫。
+            </p>
+            <p class="muted sidebar-card__text">
+              通过校验的留言会经参数化 SQL 直接写入 Cloudflare D1 的 <code>contact_messages</code> 数据表，仅用于与你回复沟通；离线静态预览时则自动切换到本地校验演示模式。
+            </p>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .contact-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: start;
+  }
+
+  .contact-panel {
+    padding: clamp(1.4rem, 3vw, 2rem);
+  }
+
+  .contact-panel:hover,
+  .sidebar-card:hover {
+    transform: none;
+  }
+
+  .contact-panel__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .contact-panel__title {
+    margin: 0;
+    color: var(--text-strong);
+    font-size: 1.2rem;
+    font-weight: 650;
+  }
+
+  .sidebar-card {
+    padding: 1.5rem;
+  }
+
+  .sidebar-card__title {
+    margin: 0.4rem 0 0.9rem;
+    color: var(--text-strong);
+    font-size: 1.08rem;
+    font-weight: 650;
+  }
+
+  .sidebar-card__text {
+    margin: 0 0 0.75rem;
+    font-size: 0.9rem;
+    line-height: 1.75;
+  }
+
+  .sidebar-card__text:last-child {
+    margin-bottom: 0;
+  }
+
+  .sidebar-card__text code {
+    padding: 0.1rem 0.35rem;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--surface-code);
+    color: var(--text-strong);
+    font-family: var(--font-mono);
+    font-size: 0.82em;
+  }
+
+  .channel-list {
+    margin: 0 0 1.15rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .channel-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  .channel-item dt {
+    color: var(--text-muted);
+    font-size: 0.78rem;
+  }
+
+  .channel-item dd {
+    margin: 0;
+    color: var(--text);
+    font-size: 0.93rem;
+  }
+
+  .channel-link {
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-size: 0.88rem;
+    text-decoration: none;
+    word-break: break-all;
+  }
+
+  .channel-link:hover {
+    text-decoration: underline;
+  }
+
+  .social-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--border);
+  }
+
+  .social-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+    text-decoration: none;
+    transition: color 0.16s ease;
+  }
+
+  .social-row:hover {
+    color: var(--accent);
+  }
+
+  .social-row__label {
+    font-size: 0.92rem;
+    font-weight: 500;
+  }
+
+  .social-row__handle {
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+  }
+
+  /* Scoped global styles for the ContactForm React island */
+  :global(.contact-form) {
+    position: relative;
+  }
+
+  :global(.contact-form__row) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  :global(.contact-form__req) {
+    color: var(--accent);
+  }
+
+  :global(.contact-form__label-row) {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  :global(.contact-form__counter) {
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  :global(.contact-form__field-error) {
+    margin: 0.35rem 0 0;
+    color: var(--error);
+    font-size: 0.82rem;
+    line-height: 1.45;
+  }
+
+  :global(.contact-form__actions) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.85rem 1.25rem;
+    margin-top: 0.25rem;
+  }
+
+  :global(.contact-form__hint) {
+    color: var(--text-muted);
+    font-size: 0.82rem;
+  }
+
+  :global(.contact-form__status) {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.45rem;
+  }
+
+  :global(.contact-form__mode-badge) {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+  }
+
+  :global(.contact-form__status-text) {
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.65;
+  }
+
+  @media (max-width: 900px) {
+    .contact-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 600px) {
+    :global(.contact-form__row) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>
